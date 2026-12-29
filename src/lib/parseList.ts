@@ -16,7 +16,9 @@ export interface ParseResult {
 export function parseList(text: string): ParseResult {
   const parser = new Parser(Grammar.fromCompiled(grammar));
   try {
-    parser.feed(text);
+    // Keep lone CR line endings usable without letting the grammar split a
+    // CRLF into two newlines at every character boundary.
+    parser.feed(text.replace(/\r(?!\n)/g, '\n'));
     const list = (parser.results[0] as ParsedList) ?? {
       header: null,
       sections: [],

@@ -1,6 +1,8 @@
 import {readFileSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
+import {Grammar, Parser} from 'nearley';
 import {describe, expect, it} from 'vitest';
+import grammar from '../grammar.js';
 import {parseList} from './parseList';
 
 const examplesDir = join(__dirname, '..', '..', 'public', 'examples');
@@ -12,6 +14,21 @@ describe('parseList', () => {
     expect(result.isValid).toBe(true);
     expect(result.scenes).toHaveLength(1);
     expect(result.scenes[0].characters).toEqual(['Alice', 'Bob']);
+  });
+
+  it('parses each CRLF as one newline without ambiguous results', () => {
+    const parser = new Parser(Grammar.fromCompiled(grammar));
+    parser.feed('# Act 1\r\nAlice\r\nBob\r\nCarol\r\n');
+    expect(parser.results).toHaveLength(1);
+  });
+
+  it('treats CRLF, LF and standalone CR consistently', () => {
+    const expected = parseList(
+      'A play\n\n# Act 1\nAlice\nBob\n# Act 2\nCarol\n'
+    );
+    expect(
+      parseList('A play\r\n\r\n# Act 1\rAlice\nBob\r\n# Act 2\rCarol\r')
+    ).toEqual(expected);
   });
 
   it('accepts multiple sections', () => {
