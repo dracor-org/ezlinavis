@@ -20,7 +20,7 @@ text -> char {% id %}
 
 char -> [^\n\r#] {% id %}
 
-newline -> "\r\n" | "\n" {% empty %}
+newline -> "\r\n" {% empty %} | "\n" {% empty %}
 
 
 @{%

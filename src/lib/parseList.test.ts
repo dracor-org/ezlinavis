@@ -22,7 +22,12 @@ describe('parseList', () => {
     expect(parser.results).toHaveLength(1);
   });
 
-  it('treats CRLF, LF and standalone CR consistently', () => {
+  it.each(['\r\n', '\r'])('matches LF results for %j line endings', (eol) => {
+    const text = 'A play\n\n# Act 1\nAlice\nBob\n# Act 2\nCarol\n';
+    expect(parseList(text.replaceAll('\n', eol))).toEqual(parseList(text));
+  });
+
+  it('treats mixed line endings consistently', () => {
     const expected = parseList(
       'A play\n\n# Act 1\nAlice\nBob\n# Act 2\nCarol\n'
     );

@@ -35,7 +35,7 @@ let ParserRules = [
     {"name": "text", "symbols": ["text", "char"], "postprocess": appendItemChar(0,1)},
     {"name": "char", "symbols": [/[^\n\r#]/], "postprocess": id},
     {"name": "newline$string$1", "symbols": [{"literal":"\r"}, {"literal":"\n"}], "postprocess": function joiner(d) {return d.join('');}},
-    {"name": "newline", "symbols": ["newline$string$1"]},
+    {"name": "newline", "symbols": ["newline$string$1"], "postprocess": empty},
     {"name": "newline", "symbols": [{"literal":"\n"}], "postprocess": empty}
 ];
 let ParserStart = "main";
